@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lay the sound cues over the silent render.
 
-Usage: python3 mix.py silent.mp4 sfx.json monkeys.mp3 out.mp4
+Usage: python3 mix.py silent.mp4 sfx.json dawn.mp3 out.mp4
 
 sfx.json is the list render.mjs writes from window.SFX in video.html:
 [[time_s, name, gain_db, optional_max_len_s], ...]. Each name is a wav in
@@ -31,7 +31,7 @@ for i, (t, name, gain, *rest) in enumerate(cues):
     ms = int(round(float(t) * 1000))
     chains.append(
         f"[{i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-        f"{trim}afade=t=in:d=0.012,lowpass=f=2300:p=2,volume={gain - 10}dB,adelay={ms}|{ms}[s{i}]"
+        f"{trim}afade=t=in:d=0.012,lowpass=f=2300:p=2,volume={gain - 14}dB,adelay={ms}|{ms}[s{i}]"
     )
     labels.append(f"[s{i}]")
 
@@ -40,7 +40,8 @@ length = subprocess.run(
     ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
     capture_output=True, text=True, check=True,
 ).stdout.strip()
-inputs += ["-i", music]
+# The first bass entrance at 28.5 s lands on the 16 s scene change.
+inputs += ["-ss", "12.5", "-i", music]
 bed = len(cues) + 1
 chains.append(f"[{bed}:a]atrim=duration={length},afade=t=in:d=0.12,"
               f"afade=t=out:st={max(0, float(length)-1.2):.3f}:d=1.2[music]")
@@ -64,7 +65,7 @@ subprocess.run(
     ["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex",
      mixed + f",volume={gain:.2f}dB[a]",
      "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
-     "-metadata", "comment=Music: Monkeys Spinning Monkeys by Kevin MacLeod (incompetech.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Excerpt mixed and faded.",
+     "-metadata", "comment=Music: Dawn by Sappheiros (https://sappheiros.bandcamp.com/track/dawn), via BreakingCopyright, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Excerpt mixed and faded.",
      "-ar", "48000", "-t", length, "-movflags", "+faststart", out],
     check=True,
 )

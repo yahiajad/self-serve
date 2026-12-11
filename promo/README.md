@@ -27,8 +27,8 @@ node still.mjs video.html frames 2.3 9.9 11.6 15.9 20.6 26.3 30.5
 BLEND=2 node render.mjs 120 0 33 silent.mp4
 
 # 4. Download the track and mix the audio.
-curl -fL "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3" -o monkeys.mp3
-SFX_DIR=/path/to/sounds python3 mix.py silent.mp4 sfx.json monkeys.mp3 ../docs/launch.mp4
+curl -fL "https://files.breakingcopyright.com/song/sappheiros-dawn.mp3" -o dawn.mp3
+SFX_DIR=/path/to/sounds python3 mix.py silent.mp4 sfx.json dawn.mp3 ../docs/launch.mp4
 
 # 5. The README GIF: before, sent back, finished.
 ffmpeg -y -i silent.mp4 -filter_complex "[0:v]trim=8.4:11.2,setpts=PTS-STARTPTS[a];[0:v]trim=18.0:22.0,setpts=PTS-STARTPTS[b];[0:v]trim=22.0:27.0,setpts=PTS-STARTPTS[c];[a][b][c]concat=n=3:v=1,fps=12,scale=900:-2:flags=lanczos,split[x][y];[x]palettegen=max_colors=96:stats_mode=diff[p];[y][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" ../docs/demo.gif
@@ -37,4 +37,4 @@ ffmpeg -y -i silent.mp4 -filter_complex "[0:v]trim=8.4:11.2,setpts=PTS-STARTPTS[
 node still.mjs hero.html ../docs/hero.png
 ```
 
-The soundtrack uses a trimmed and faded excerpt of [Monkeys Spinning Monkeys by Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The soundtrack uses a trimmed and faded excerpt of “Dawn” by Sappheiros. The first bass entrance lands as Self-serve takes over. [Artist](https://sappheiros.bandcamp.com/track/dawn) · [Music provided by BreakingCopyright](https://breakingcopyright.com/song/sappheiros-dawn) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
