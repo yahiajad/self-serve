@@ -1,6 +1,6 @@
 # Promo assets
 
-Everything that builds the launch video, the README GIF and the hero image.
+These sources build the original 33-second animation, the silent GIF and the hero image. The published 38-second film adds kinetic lyrics on the white reply field and uses “Passionfruit” by Drake.
 
 - `video.html`: the launch video as one deterministic page (1920x1080, 33 s). `window.render(t)` draws second `t`, `window.DURATION` is the length and `window.SFX` is the sound cue list.
 - `bounces.json`: what the hook says about each agent reply in the video, as `{reply, rule, quote, advice, message}`. `message` is the first line of the text the hook sends back to the agent. `video.html` and `hero.html` take the replies, the rule name, that first line and the advice line from this file and from nowhere else. The two confirmation lines in the install scene are the wording `claude plugin marketplace add` and `claude plugin install` print.
@@ -27,7 +27,7 @@ node still.mjs video.html frames 2.3 9.9 11.6 15.9 20.6 26.3 30.5
 BLEND=2 node render.mjs 120 0 33 silent.mp4
 
 # 4. Mix with a local copy of the music-video edit.
-SFX_DIR=/path/to/sounds python3 mix.py silent.mp4 sfx.json starboy.m4a ../docs/launch.mp4
+SFX_DIR=/path/to/sounds python3 mix.py silent.mp4 sfx.json starboy.m4a base-cut.mp4
 
 # 5. The README GIF: before, sent back, finished.
 ffmpeg -y -i silent.mp4 -filter_complex "[0:v]trim=8.4:11.2,setpts=PTS-STARTPTS[a];[0:v]trim=18.0:22.0,setpts=PTS-STARTPTS[b];[0:v]trim=22.0:27.0,setpts=PTS-STARTPTS[c];[a][b][c]concat=n=3:v=1,fps=12,scale=900:-2:flags=lanczos,split[x][y];[x]palettegen=max_colors=96:stats_mode=diff[p];[y][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" ../docs/demo.gif
@@ -36,4 +36,4 @@ ffmpeg -y -i silent.mp4 -filter_complex "[0:v]trim=8.4:11.2,setpts=PTS-STARTPTS[
 node still.mjs hero.html ../docs/hero.png
 ```
 
-The launch video uses a vocal excerpt from “Starboy” by The Weeknd featuring Daft Punk, starting one minute into the music-video edit.
+The original 33-second cut uses a vocal excerpt from “Starboy” by The Weeknd featuring Daft Punk, starting one minute into the music-video edit.
