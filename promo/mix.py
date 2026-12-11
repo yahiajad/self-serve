@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Lay the sound cues over the silent render.
 
-Usage: python3 mix.py silent.mp4 sfx.json out.mp4
+Usage: python3 mix.py silent.mp4 sfx.json monkeys.mp3 out.mp4
 
 sfx.json is the list render.mjs writes from window.SFX in video.html:
 [[time_s, name, gain_db, optional_max_len_s], ...]. Each name is a wav in
 the folder SFX_DIR points at (default: ./sfx). The sounds are library
-files and are not part of this repo. There is no music.
+files and are not part of this repo.
 """
 import json
 import os
@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-video, cues_path, out = sys.argv[1:4]
+video, cues_path, music, out = sys.argv[1:]
 sfx_dir = Path(os.environ.get("SFX_DIR", Path(__file__).resolve().parent / "sfx"))
 cues = json.loads(Path(cues_path).read_text())
 
@@ -31,20 +31,22 @@ for i, (t, name, gain, *rest) in enumerate(cues):
     ms = int(round(float(t) * 1000))
     chains.append(
         f"[{i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-        f"{trim}volume={gain + 5}dB,adelay={ms}|{ms}[s{i}]"
+        f"{trim}afade=t=in:d=0.012,lowpass=f=2300:p=2,volume={gain - 10}dB,adelay={ms}|{ms}[s{i}]"
     )
     labels.append(f"[s{i}]")
 
-# A silent bed keeps the mix as long as the picture.
+# Trim the music to picture and fade the last phrase under the end card.
 length = subprocess.run(
     ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
     capture_output=True, text=True, check=True,
 ).stdout.strip()
-inputs += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+inputs += ["-i", music]
 bed = len(cues) + 1
+chains.append(f"[{bed}:a]atrim=duration={length},afade=t=in:d=0.12,"
+              f"afade=t=out:st={max(0, float(length)-1.2):.3f}:d=1.2[music]")
 mixed = ";".join(chains) + (
-    f";[{bed}:a]{''.join(labels)}amix=inputs={len(cues) + 1}:normalize=0:dropout_transition=0,"
-    "alimiter=limit=0.89"
+    f";[music]{''.join(labels)}amix=inputs={len(cues) + 1}:normalize=0:dropout_transition=0,"
+    "alimiter=limit=0.89:level=0"
 )
 
 # Pass 1 measures the mix. Pass 2 applies one fixed gain, so the cues keep
@@ -62,6 +64,7 @@ subprocess.run(
     ["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex",
      mixed + f",volume={gain:.2f}dB[a]",
      "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
+     "-metadata", "comment=Music: Monkeys Spinning Monkeys by Kevin MacLeod (incompetech.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Excerpt mixed and faded.",
      "-ar", "48000", "-t", length, "-movflags", "+faststart", out],
     check=True,
 )
