@@ -26,9 +26,8 @@ node still.mjs video.html frames 2.3 9.9 11.6 15.9 20.6 26.3 30.5
 # 3. Render at 120 fps and blend pairs: 60 fps with motion blur.
 BLEND=2 node render.mjs 120 0 33 silent.mp4
 
-# 4. Download the track and mix the audio.
-curl -fL "https://audio.ncs.io/fearless2/original-483d6c60.mp3" -o fearless.mp3
-SFX_DIR=/path/to/sounds python3 mix.py silent.mp4 sfx.json fearless.mp3 ../docs/launch.mp4
+# 4. Mix with a local copy of the music-video edit.
+SFX_DIR=/path/to/sounds python3 mix.py silent.mp4 sfx.json starboy.m4a ../docs/launch.mp4
 
 # 5. The README GIF: before, sent back, finished.
 ffmpeg -y -i silent.mp4 -filter_complex "[0:v]trim=8.4:11.2,setpts=PTS-STARTPTS[a];[0:v]trim=18.0:22.0,setpts=PTS-STARTPTS[b];[0:v]trim=22.0:27.0,setpts=PTS-STARTPTS[c];[a][b][c]concat=n=3:v=1,fps=12,scale=900:-2:flags=lanczos,split[x][y];[x]palettegen=max_colors=96:stats_mode=diff[p];[y][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" ../docs/demo.gif
@@ -37,4 +36,4 @@ ffmpeg -y -i silent.mp4 -filter_complex "[0:v]trim=8.4:11.2,setpts=PTS-STARTPTS[
 node still.mjs hero.html ../docs/hero.png
 ```
 
-The launch video uses “Fearless Pt. II” by Lost Sky featuring Chris Linton, provided by NoCopyrightSounds. The excerpt starts at 0:32 and places the sung title at the reveal. [Stream or download the original](https://ncs.io/Fearless2).
+The launch video uses a vocal excerpt from “Starboy” by The Weeknd featuring Daft Punk, starting one minute into the music-video edit.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lay the sound cues over the silent render.
 
-Usage: python3 mix.py silent.mp4 sfx.json fearless.mp3 out.mp4
+Usage: python3 mix.py silent.mp4 sfx.json starboy.m4a out.mp4
 
 sfx.json is the list render.mjs writes from window.SFX in video.html:
 [[time_s, name, gain_db, optional_max_len_s], ...]. Each name is a wav in
@@ -42,8 +42,8 @@ length = subprocess.run(
     ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
     capture_output=True, text=True, check=True,
 ).stdout.strip()
-# The sung title at 48 seconds lands on the 16-second reveal.
-inputs += ["-ss", "32", "-i", music]
+# Use the vocal passage from the music-video edit.
+inputs += ["-ss", "60", "-i", music]
 bed = len(cues) + 1
 chains.append(f"[{bed}:a]atrim=duration={length},volume=-9dB,afade=t=in:d=0.16,"
               f"afade=t=out:st={max(0, float(length)-1.2):.3f}:d=1.2[music]")
@@ -69,7 +69,7 @@ subprocess.run(
     ["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex",
      mixed + f",volume={gain:.2f}dB[a]",
      "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
-     "-metadata", "comment=Music: Fearless Pt. II by Lost Sky feat. Chris Linton, provided by NoCopyrightSounds (https://ncs.io/Fearless2). Excerpt mixed and faded.",
+     "-metadata", "comment=Music: Starboy by The Weeknd featuring Daft Punk. Excerpt mixed and faded.",
      "-ar", "48000", "-t", length, "-movflags", "+faststart", out],
     check=True,
 )
