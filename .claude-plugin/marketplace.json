@@ -1,0 +1,14 @@
+{
+  "name": "yahiajad",
+  "description": "Claude Code plugins by Yahia Jadallah",
+  "owner": {
+    "name": "Yahia Jadallah"
+  },
+  "plugins": [
+    {
+      "name": "self-serve",
+      "source": "./plugins/self-serve",
+      "description": "Sends a reply back when it hands you work the agent could do itself, so the agent finishes the job."
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>self-serve launch video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Fragment+Mono&display=block" rel="stylesheet">
+<style>
+:root{--ink:#2b1a10;--soft:#8a6a58;--line:#ece3dd;--red:#e5342a;--green:#1f9d55;--term:#17110e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:'Instrument Sans',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#view{position:relative;width:1920px;height:1080px;overflow:hidden;background:#fff}
+#stage{position:absolute;left:-100px;top:-100px;width:2120px;height:1280px;overflow:hidden;background:#fff}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#bg{position:absolute;left:-2400px;top:-2000px;width:10400px;height:5600px;background-image:radial-gradient(#e8ded7 1.6px,transparent 2.1px);background-size:40px 40px}
+.scene{position:absolute;width:1920px;height:1080px}
+.w{display:inline-block;will-change:transform}
+svg{display:block}
+
+/* A: title */
+.title{position:absolute;left:0;width:1920px;text-align:center;font-weight:700;font-size:132px;letter-spacing:-4.5px;line-height:1.08}
+.qchip{position:absolute;white-space:nowrap;background:#fff;border-radius:999px;padding:16px 30px 16px 18px;font-weight:500;font-size:34px;display:flex;align-items:center;gap:14px;box-shadow:0 26px 60px -16px rgba(43,26,16,.3),0 0 0 1px rgba(43,26,16,.07)}
+.qchip svg{width:40px;height:40px;color:var(--red);flex:none}
+
+/* B and D: the chat */
+.lab{position:absolute;left:140px;top:76px;height:56px;padding:0 24px 0 20px;border-radius:999px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:28px;background:#fff;box-shadow:0 10px 30px -10px rgba(43,26,16,.2),0 0 0 1px rgba(43,26,16,.08)}
+.lab svg{width:28px;height:28px}
+.lab.on svg{color:var(--green)}
+.lab.off{color:var(--soft)}
+.chat{position:absolute;left:140px;top:160px;width:1060px;height:820px;background:#fff;border-radius:36px;box-shadow:0 40px 100px -20px rgba(43,26,16,.26),0 0 0 1px rgba(43,26,16,.07);overflow:hidden}
+.chead{position:absolute;left:0;top:0;right:0;height:92px;display:flex;align-items:center;gap:18px;padding:0 36px;border-bottom:1.5px solid var(--line);background:#fff;z-index:2}
+.av{width:50px;height:50px;border-radius:15px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.av svg{width:28px;height:28px}
+.chead b{font-weight:600;font-size:31px;letter-spacing:-.4px}
+.proj{margin-left:auto;font:400 22px 'Fragment Mono',monospace;color:var(--soft)}
+.cbody{position:absolute;left:0;right:0;top:92px;bottom:112px;overflow:hidden}
+.list{position:absolute;left:0;top:0;width:100%;padding:28px 36px 0}
+.row{position:relative;height:0}
+.row>.in{position:absolute;left:0;right:0;top:0;display:flex}
+.row.me>.in{justify-content:flex-end}
+.msg{position:relative;font-weight:500;font-size:32px;line-height:1.35;padding:18px 26px;border-radius:26px;max-width:800px}
+.msg.me{background:#f4efeb;border-bottom-right-radius:8px;transform-origin:100% 100%}
+.msg.ai{background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:8px;transform-origin:0 100%;box-shadow:0 8px 22px -10px rgba(43,26,16,.14)}
+.q{position:absolute;right:-15px;top:-15px;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--red)}
+.q svg{width:40px;height:40px}
+.ask{display:inline-block;vertical-align:bottom;overflow:hidden;white-space:nowrap}
+.askin{position:relative;display:inline-block;border-radius:8px}
+.strike{position:absolute;left:0;top:53%;height:3.5px;width:0;background:var(--red);border-radius:2px}
+.comp{position:absolute;left:0;right:0;bottom:0;height:112px;display:flex;align-items:center;gap:18px;padding:0 28px 0 36px;border-top:1.5px solid var(--line);background:#fff}
+.you{font-weight:600;font-size:24px;color:var(--soft)}
+.input{flex:1;height:70px;border-radius:22px;background:#f8f4f1;box-shadow:inset 0 0 0 1.5px var(--line);display:flex;align-items:center;padding:0 24px;font-weight:500;font-size:30px;white-space:pre}
+.caret{display:inline-block;width:14px;height:36px;background:var(--ink);border-radius:2px;margin-left:3px}
+.ph{color:#b9a69b;margin-left:10px}
+.send{width:70px;height:70px;border-radius:22px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.send svg{width:32px;height:32px}
+.side{position:absolute;left:1260px;top:160px;width:520px;height:820px}
+.card{position:absolute;left:0;width:520px;background:#fff;border-radius:32px;box-shadow:0 34px 80px -22px rgba(43,26,16,.24),0 0 0 1px rgba(43,26,16,.07)}
+.clock{top:0;height:170px;display:flex;align-items:center;gap:22px;padding:0 36px}
+.clock>svg{width:58px;height:58px;color:var(--ink);flex:none}
+.time{font-weight:700;font-size:58px;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.sub{font-weight:500;font-size:24px;color:var(--soft);margin-top:8px}
+.plus{position:absolute;right:28px;top:26px;font-weight:600;font-size:24px;padding:6px 14px;border-radius:999px}
+.plus.bad{background:#fdf0ee;color:#b3271f}
+.plus.good{background:#e9f6ee;color:#157a41}
+.count{top:200px;height:620px;padding:36px 40px}
+.clab{font-weight:500;font-size:30px;color:var(--soft)}
+.num{font-weight:700;font-size:200px;line-height:1;letter-spacing:-8px;margin-top:6px;font-variant-numeric:tabular-nums;transform-origin:14% 60%;display:inline-block}
+.pile{position:absolute;left:40px;right:40px;top:312px}
+.pchip{position:absolute;left:0;font-weight:500;font-size:25px;padding:10px 20px;border-radius:999px;background:#fdf0ee;color:#a3261e;box-shadow:inset 0 0 0 1.5px #f6cfca;white-space:nowrap;max-width:440px;overflow:hidden;text-overflow:ellipsis;transform-origin:0 50%}
+.rest{position:absolute;left:40px;right:40px;top:296px}
+.rest svg{width:176px;height:193px;overflow:visible}
+.rest div{font-weight:600;font-size:31px;line-height:1.25;margin-top:18px}
+.rest div span{display:block;font-weight:500;font-size:24px;color:var(--soft);margin-top:4px}
+
+/* D: sent-back tag and the work list */
+.tag{background:var(--term);border-radius:20px;padding:20px 26px 24px;width:950px;color:#efe7e1;box-shadow:0 26px 54px -18px rgba(23,17,14,.6);transform-origin:8% 0}
+.thead{display:flex;align-items:center;gap:14px;font:400 22px 'Fragment Mono',monospace}
+.sb{color:#8fd4a8;display:flex;align-items:center;gap:9px}
+.sb svg{width:22px;height:22px}
+.rule{background:#33261f;border-radius:8px;padding:3px 11px}
+.tmsg{font-weight:600;font-size:26px;line-height:1.35;letter-spacing:-.2px;color:#fff;margin-top:16px;text-wrap:balance}
+.tmsg .pre{font:400 20px 'Fragment Mono',monospace;letter-spacing:0;color:#a8978b;margin-right:4px}
+.adv{font-weight:500;font-size:24px;line-height:1.4;margin-top:8px;color:#cfc1b7;overflow-wrap:anywhere;text-wrap:balance}
+.work{background:#fff;border:1.5px solid var(--line);border-radius:26px;border-top-left-radius:8px;padding:9px 26px;width:800px;overflow:hidden;box-shadow:0 8px 22px -10px rgba(43,26,16,.14)}
+.wrow{display:flex;align-items:center;gap:18px;height:62px;font-weight:500;font-size:30px;overflow:hidden;white-space:nowrap}
+.wrow .st{position:relative;width:34px;height:34px;flex:none}
+.wrow .st svg{position:absolute;left:0;top:0;width:34px;height:34px}
+.wrow .cmd{margin-left:auto;font:400 22px 'Fragment Mono',monospace;color:var(--soft)}
+.tn{display:inline-block;min-width:1.2em;text-align:right;font-variant-numeric:tabular-nums}
+
+/* C: install */
+.head{position:absolute;left:0;width:1920px;top:186px;text-align:center;font-weight:700;font-size:76px;letter-spacing:-2.4px}
+.term{position:absolute;left:300px;top:340px;width:1320px;height:424px;background:var(--term);border-radius:28px;box-shadow:0 50px 110px -24px rgba(23,17,14,.55),0 0 0 1px rgba(23,17,14,.5);overflow:hidden}
+.bar{height:64px;background:#211915;display:flex;align-items:center;gap:11px;padding:0 26px}
+.bar i{width:16px;height:16px;border-radius:50%}
+.bar span{margin-left:18px;font:400 21px 'Fragment Mono',monospace;color:#8f7b6e}
+.tbody{padding:40px 48px;font:400 40px/1.75 'Fragment Mono',monospace;color:#efe7e1;white-space:pre}
+.tbody b{font-weight:400;color:#8fd4a8}
+.tcar{display:inline-block;width:22px;height:44px;background:#efe7e1;vertical-align:-9px;margin-left:2px}
+.okl{color:#8fd4a8;font-size:29px;line-height:70px;height:70px}
+
+/* E: end card */
+#E{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lock{display:flex;align-items:center;gap:30px}
+.mark{width:122px;height:122px;border-radius:34px;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 26px 50px -16px rgba(43,26,16,.5)}
+.mark svg{width:70px;height:70px}
+.name{font-weight:700;font-size:140px;letter-spacing:-5px;line-height:1}
+.tagl{font-weight:600;font-size:62px;letter-spacing:-1.8px;margin-top:26px}
+.cmds{margin-top:50px;background:var(--term);border-radius:28px;padding:26px 44px 28px;font:400 38px/1.7 'Fragment Mono',monospace;color:#fff;white-space:pre;box-shadow:0 44px 90px -24px rgba(23,17,14,.55)}
+.cmds b{font-weight:400;color:#8fd4a8}
+.url{margin-top:40px;font-weight:600;font-size:36px;letter-spacing:-.5px}
+.fine{margin-top:18px;font-weight:500;font-size:30px;color:var(--soft)}
+#err{position:fixed;inset:0;display:none;place-items:center;font:700 60px sans-serif;color:#fff;background:#b3271f;z-index:99}
+</style>
+</head>
+<body>
+<div id="view">
+  <svg width="0" height="0" style="position:absolute"><filter id="mb" x="0" y="0" width="100%" height="100%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter></svg>
+  <div id="stage"><div id="world">
+    <div id="bg"></div>
+    <div class="scene" id="A"></div>
+    <div class="scene" id="B"></div>
+    <div class="scene" id="C"></div>
+    <div class="scene" id="D"></div>
+    <div class="scene" id="E"></div>
+  </div></div>
+</div>
+<div id="err">bounces.json is not loaded</div>
+<script>
+// ---------- engine (same helpers as the launchsafe promo) ----------
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, x) => a + (b - a) * x;
+const lin = x => x;
+const eo = x => 1 - Math.pow(1 - x, 3), eo5 = x => 1 - Math.pow(1 - x, 5);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eio5 = x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2;
+const spr = (t, t0, k = 1) => { const u = (t - t0) * k; return u <= 0 ? 0 : 1 - Math.exp(-7.5 * u) * Math.cos(11 * u) - Math.exp(-7.5 * u) * (7.5 / 11) * Math.sin(11 * u); };
+const vis = (el, o) => { el.style.opacity = o; el.style.visibility = o > 0.002 ? 'visible' : 'hidden'; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const words = (el, text) => { el.innerHTML = text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' '); return [...el.children]; };
+const reveal = (ws, t, t0, gap = 0.07) => ws.forEach((w, i) => { const s = spr(t, t0 + i * gap, 1.1), b = clamp(1 - seg(t, t0 + i * gap, t0 + i * gap + 0.35)); w.style.opacity = clamp(s * 1.6); w.style.transform = `translateY(${(1 - s) * 60}px)`; w.style.filter = b > 0.01 ? `blur(${b * 14}px)` : 'none'; });
+const hide = (ws, t, t0, gap = 0.04) => ws.forEach((w, i) => { const p = eio(seg(t, t0 + i * gap, t0 + i * gap + 0.35)); if (p > 0) { w.style.opacity = 1 - p; w.style.transform = `translateY(${-p * 40}px)`; w.style.filter = `blur(${p * 10}px)`; } });
+const pop = (el, t, t0, k = 1, dy = 50, extra = '') => { const s = spr(t, t0, k); vis(el, clamp(s * 1.8)); el.style.transform = `translateY(${(1 - s) * dy}px) scale(${lerp(.86, 1, clamp(s, 0, 1.2))}) ${extra}`; };
+const typed = (text, t, a, b) => text.slice(0, Math.round(text.length * seg(t, a, b)));
+
+// Icons: Phosphor (MIT), plus a hand-drawn cup.
+const I = d => `<svg viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
+const ICON = {
+  sparkle: I('M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z'),
+  question: I('M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z'),
+  back: I('M236,144a68.07,68.07,0,0,1-68,68H80a12,12,0,0,1,0-24h88a44,44,0,0,0,0-88H61l27.52,27.51a12,12,0,0,1-17,17l-48-48a12,12,0,0,1,0-17l48-48a12,12,0,1,1,17,17L61,76H168A68.08,68.08,0,0,1,236,144Z'),
+  check: I('M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'),
+  clock: I('M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z'),
+  send: I('M231.4,44.34s0,.1,0,.15l-58.2,191.94a15.88,15.88,0,0,1-14,11.51q-.69.06-1.38.06a15.86,15.86,0,0,1-14.42-9.15L107,164.15a4,4,0,0,1,.77-4.58l57.92-57.92a8,8,0,0,0-11.31-11.31L96.43,148.26a4,4,0,0,1-4.58.77L17.08,112.64a16,16,0,0,1,2.49-29.8l191.94-58.2.15,0A16,16,0,0,1,231.4,44.34Z'),
+};
+
+// ---------- content ----------
+const PROMPT = 'Fix the failing checkout test.';
+const P = { A: [0, 0], B: [2400, 0], C: [2400, 1500], D: [4800, 1500], E: [4800, 0] };
+const CMD1 = '/plugin marketplace add yahiajad/self-serve', CMD2 = '/plugin install self-serve@yahiajad';
+
+// Before: what you type, when you send it, and when each agent reply lands.
+const B_ME = [
+  { text: PROMPT, ty: [3.45, 4.5], send: 4.62 },
+  { text: 'yes', ty: [6.08, 6.3], send: 6.4 },
+  { text: 'npm test', ty: [7.34, 7.6], send: 7.7 },
+  { text: '...', ty: [8.68, 8.82], send: 8.9 },
+  { text: 'do it', ty: [9.78, 9.95], send: 10.02 },
+];
+const B_AI = [5.15, 6.85, 8.1, 9.3];
+const B_CLOCK = [[4.62, 2], [6.4, 9], [7.7, 18], [8.9, 29], [10.02, 41]];
+// After.
+const D_TY = [16.8, 17.5], D_SEND = 17.6, D_AI = 18.05, D_BOUNCE = 18.85, D_TAG = 18.98, D_FOLD = 22.0;
+const WORK = [
+  { t: 22.45, text: 'Fixed the rounding bug in cart total', cmd: 'src/cart.js' },
+  { t: 23.2, text: 'Installed dependencies', cmd: 'npm install' },
+  { t: 23.95, text: '<span class="tn" id="tn">0</span> of 48 tests pass', cmd: 'npm test' },
+  { t: 24.7, text: 'Build green', cmd: 'npm run build' },
+];
+const D_DONE = 25.7;
+
+// Where the ask sits inside a reply, located by the engine's quote.
+// The engine quotes the text around its match, which for a short reply is the whole line; the ask drawn
+// here is the last sentence of that quote.
+const split = b => {
+  const r = b.reply, q = (b.quote || '').trim();
+  let i = q ? r.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (i < 0) i = 0;
+  const m = r.slice(i).match(/[^.!?]+[.!?]*\s*$/);
+  if (m) i += m.index;
+  while (r[i] === ' ') i++;
+  return { pre: r.slice(0, i).trim(), ask: r.slice(i).trim() };
+};
+// The hook's first line, with its "self-serve (1 of 2):" prefix set apart. The text is unchanged.
+const msgHtml = m => { const i = m.indexOf(':'); return i < 0 ? esc(m) : `<span class="pre">${esc(m.slice(0, i + 1))}</span> ${esc(m.slice(i + 1).trim())}`; };
+const wordSpans = text => text.split(' ').filter(Boolean).map(w => `<span class="w">${esc(w)}</span>`).join(' ');
+
+let BN, R = {}, KF;
+
+function chatScene(id, after) {
+  const s = id;
+  $(id).innerHTML = `
+    <div class="lab ${after ? 'on' : 'off'}" id="lab${s}">${after ? ICON.check + 'With self-serve' : 'Before'}</div>
+    <div class="chat" id="chat${s}">
+      <div class="chead"><span class="av">${ICON.sparkle}</span><b>Your agent</b><span class="proj">checkout-app</span></div>
+      <div class="cbody"><div class="list" id="list${s}"></div></div>
+      <div class="comp"><span class="you">You</span><div class="input"><span id="type${s}"></span><span class="caret" id="caret${s}"></span><span class="ph" id="ph${s}"></span></div><span class="send" id="send${s}">${ICON.send}</span></div>
+    </div>
+    <div class="side">
+      <div class="card clock" id="clock${s}">${ICON.clock}<div><div class="time" id="time${s}">11:02 PM</div><div class="sub">started 11:02 PM</div></div><span class="plus ${after ? 'good' : 'bad'}" id="plus${s}">${after ? '1 min' : '+39 min'}</span></div>
+      <div class="card count" id="count${s}"><div class="clab">Times you had to answer</div><div class="num" id="num${s}">0</div>${after ? `<div class="rest" id="rest">${cup()}<div>Nothing to answer.<span>Sit back.</span></div></div>` : `<div class="pile" id="pile"></div>`}</div>
+    </div>`;
+}
+const cup = () => `<svg viewBox="0 0 210 230"><defs><linearGradient id="sg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8a6a58" stop-opacity=".7"/><stop offset="1" stop-color="#8a6a58" stop-opacity="0"/></linearGradient></defs>
+  <path id="st0" fill="none" stroke="url(#sg)" stroke-width="7" stroke-linecap="round"/><path id="st1" fill="none" stroke="url(#sg)" stroke-width="7" stroke-linecap="round"/><path id="st2" fill="none" stroke="url(#sg)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M150 136h12a22 22 0 0 1 0 44h-14" fill="none" stroke="#2b1a10" stroke-width="13" stroke-linecap="round"/>
+  <path d="M28 122h124v30a62 52 0 0 1-124 0z" fill="#2b1a10"/><rect x="14" y="212" width="152" height="11" rx="5.5" fill="#2b1a10"/></svg>`;
+
+function row(list, cls, html) {
+  const r = document.createElement('div'); r.className = 'row ' + cls;
+  r.innerHTML = `<div class="in">${html}</div>`; list.appendChild(r);
+  return { row: r, el: r.firstElementChild.firstElementChild, h: 0, gap: 16 };
+}
+
+function build() {
+  // A
+  $('A').innerHTML = `<div class="title" id="t1" style="top:372px"></div><div class="title" id="t2" style="top:520px"></div>` +
+    BN.map((b, i) => `<div class="qchip" id="qc${i}">${ICON.question}${esc(split(b).ask)}</div>`).join('');
+  R.W1 = words($('t1'), 'Your AI agent keeps'); R.W2 = words($('t2'), 'handing the work back.');
+
+  // B
+  chatScene('B', false);
+  R.B = [];
+  B_ME.forEach((m, i) => {
+    R.B.push({ ...row($('listB'), 'me', `<div class="msg me">${esc(m.text)}</div>`), t0: m.send, me: 1 });
+    if (BN[i] && i < B_AI.length) {
+      const x = row($('listB'), 'ai', `<div class="msg ai">${wordSpans(BN[i].reply)}<span class="q">${ICON.question}</span></div>`);
+      R.B.push({ ...x, t0: B_AI[i], ws: [...x.el.querySelectorAll('.w')], q: x.el.querySelector('.q') });
+    }
+  });
+  $('pile').innerHTML = BN.slice(0, B_AI.length).map((b, i) => `<div class="pchip" id="pc${i}" style="top:${i * 66}px">${esc(split(b).ask)}</div>`).join('');
+
+  // C
+  $('C').innerHTML = `<div class="head" id="hc"></div>
+    <div class="term" id="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>checkout-app</span></div>
+    <div class="tbody"><div><b>&gt;</b> <span id="c1"></span><span class="tcar" id="k1"></span></div><div class="okl" id="cok1">&#10004; Successfully added marketplace: yahiajad</div><div id="cl2"><b>&gt;</b> <span id="c2"></span><span class="tcar" id="k2"></span></div><div class="okl" id="cok">&#10004; Successfully installed plugin: self-serve@yahiajad</div></div></div>`;
+  R.WC = words($('hc'), 'Install it in two lines.');
+
+  // D
+  chatScene('D', true);
+  const sp = split(BN[0]);
+  R.D = {};
+  R.D.me = { ...row($('listD'), 'me', `<div class="msg me">${esc(PROMPT)}</div>`), t0: D_SEND };
+  R.D.ai = row($('listD'), 'ai', `<div class="msg ai">${sp.pre ? wordSpans(sp.pre) + ' ' : ''}<span class="ask" id="ask"><span class="askin" id="askin">${wordSpans(sp.ask)}<i class="strike" id="strike"></i></span></span></div>`);
+  R.D.ai.ws = [...R.D.ai.el.querySelectorAll('.w')];
+  R.D.tag = row($('listD'), 'ai', `<div class="tag"><div class="thead"><span class="sb">${ICON.back}sent back</span><span class="rule">rule: ${esc(BN[0].rule)}</span></div><div class="tmsg">${msgHtml(BN[0].message)}</div><div class="adv">${esc(BN[0].advice)}</div></div>`);
+  R.D.work = row($('listD'), 'ai', `<div class="work">${WORK.map((w, i) => `<div class="wrow" id="wr${i}"><span class="st"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="#ece3dd" stroke-width="3.5"/><circle id="arc${i}" cx="17" cy="17" r="13" fill="none" stroke="#2b1a10" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="81.7" stroke-dashoffset="81.7" transform="rotate(-90 17 17)"/></svg><svg id="tk${i}" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#1f9d55"/><path d="M9.5 17.6l5 5 10-10.4" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>${w.text}</span><span class="cmd">${w.cmd}</span></div>`).join('')}</div>`);
+  R.D.done = { ...row($('listD'), 'ai', `<div class="msg ai">${wordSpans('Done. The checkout test passes.')}</div>`), t0: D_DONE };
+  R.D.done.ws = [...R.D.done.el.querySelectorAll('.w')];
+
+  // E
+  $('E').innerHTML = `<div class="lock"><span class="mark" id="mark">${ICON.back}</span><span class="name" id="en"></span></div>
+    <div class="tagl" id="etag"></div>
+    <div class="cmds" id="ecmd"><b>&gt;</b> ${CMD1}\n<b>&gt;</b> ${CMD2}</div>
+    <div class="url" id="eurl">github.com/yahiajad/self-serve</div>
+    <div class="fine" id="efine">Still asks before anything destructive, paid or public.</div>`;
+  R.WN = words($('en'), 'self-serve'); R.WT = words($('etag'), 'Your agent finishes the job.');
+
+  for (const [k, [x, y]] of Object.entries(P)) { $(k).style.left = `${x - 960}px`; $(k).style.top = `${y - 540}px`; }
+
+  // measure natural sizes once, after fonts
+  [...R.B, R.D.me, R.D.ai, R.D.tag, R.D.work, R.D.done].forEach(m => { m.h = m.el.offsetHeight; });
+  R.D.tag.gap = 16; R.D.ai.gapTag = 12;
+  R.askW = $('ask').offsetWidth;
+  R.bodyH = $('listB').parentElement.clientHeight - 28;
+
+  KF = [
+    [0, 0, 0, 1.07, lin],
+    [2.5, 0, 0, 1.0, lin],
+    [3.3, 2400, 0, 1.0, eio5],
+    [10.3, 2400, 0, 1.035, lin],
+    [11.0, 2735, 20, 1.2, eio],
+    [11.9, 2745, 20, 1.22, lin],
+    [12.7, 2400, 1500, 1.0, eio5],
+    [15.95, 2400, 1500, 1.05, lin],
+    [16.7, 4800, 1500, 1.0, eio5],
+    [18.65, 4800, 1500, 1.02, lin],
+    [19.3, 4490, 1430, 1.32, eio],
+    [21.95, 4480, 1430, 1.36, lin],
+    [22.7, 4760, 1512, 1.07, eio],
+    [25.8, 4772, 1514, 1.09, lin],
+    [26.5, 4812, 1504, 1.045, eio],
+    [27.6, 4816, 1504, 1.06, lin],
+    [28.4, 4800, 0, 1.0, eio5],
+    [33.5, 4800, 0, 1.05, lin],
+  ];
+}
+
+// ---------- camera ----------
+const cam = t => {
+  let i = 0; while (i < KF.length - 2 && t >= KF[i + 1][0]) i++;
+  const a = KF[i], b = KF[i + 1], p = (b[4] || eio)(seg(t, a[0], b[0]));
+  return [lerp(a[1], b[1], p), lerp(a[2], b[2], p), Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), p))];
+};
+const setCam = t => {
+  const [x, y, z] = cam(t), drift = 5;
+  const dx = drift * Math.sin(t * .4), dy = drift * Math.cos(t * .33);
+  $('world').style.transform = `translate(1060px,640px) scale(${z}) translate(${-x + dx}px,${-y + dy}px)`;
+  const [x2, y2] = cam(t + 1 / 120);
+  const vx = Math.abs(x2 - x) * z * 120, vy = Math.abs(y2 - y) * z * 120;
+  const bx = Math.min(34, vx / 420), by = Math.min(34, vy / 420);
+  $('mbg').setAttribute('stdDeviation', `${bx.toFixed(2)} ${by.toFixed(2)}`);
+  $('stage').style.filter = bx + by > 0.4 ? 'url(#mb)' : 'none';
+};
+
+// One chat row: grows into place, the bubble springs in.
+const showRow = (m, t, t0, hOverride) => {
+  const p = eo(seg(t, t0, t0 + 0.22)), s = spr(t, t0, 1.25);
+  const h = (hOverride ?? m.h) + m.gap;
+  m.row.style.height = `${h * p}px`;
+  vis(m.el, clamp(s * 2));
+  m.el.style.transform = `translateY(${(1 - clamp(s, 0, 1.15)) * 26}px) scale(${lerp(.82, 1, clamp(s, 0, 1.15))})`;
+  return h * p;
+};
+const stream = (ws, t, t0, gap = 0.045) => ws.forEach((w, i) => { w.style.opacity = seg(t, t0 + 0.1 + i * gap, t0 + 0.22 + i * gap); });
+const steam = t => [0, 1, 2].forEach(k => {
+  const x0 = 58 + k * 32; let d = '';
+  for (let j = 0; j <= 12; j++) { const u = j / 12, y = 108 - u * 96, x = x0 + Math.sin(u * 5.2 - t * 1.9 + k * 1.7) * (3 + u * 9); d += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+  $('st' + k).setAttribute('d', d);
+});
+
+// ---------- timeline ----------
+window.SFX = [
+  [1.5, 'kn_interface_glass_001', -22], [1.72, 'kn_interface_glass_001', -22], [1.94, 'kn_interface_glass_001', -22], [2.16, 'kn_interface_glass_001', -22],
+  [2.6, 'aff_whoosh_3', -14],
+  [3.45, 'aff_typing_3', -9, 1.05], [4.62, 'kn_interface_click_002', -16],
+  [5.15, 'kn_interface_question_001', -15], [6.4, 'aff_key_1', -12],
+  [6.85, 'kn_interface_question_002', -15], [7.7, 'aff_key_1', -12],
+  [8.1, 'kn_interface_question_003', -15], [8.9, 'aff_key_1', -12],
+  [9.3, 'kn_interface_question_004', -15], [10.02, 'aff_key_1', -12],
+  [10.95, 'kn_interface_drop_002', -15],
+  [12.0, 'aff_whoosh_3', -14],
+  [12.95, 'aff_typing_3', -9, 1.1], [14.1, 'aff_key_1', -12], [14.6, 'aff_typing_3', -9, 0.65], [15.3, 'aff_key_1', -12],
+  [15.5, 'kn_interface_select_003', -16],
+  [16.0, 'aff_whoosh_3', -14],
+  [16.8, 'aff_typing_3', -9, 0.7], [17.6, 'kn_interface_click_002', -16],
+  [18.05, 'kn_interface_question_001', -15],
+  [18.9, 'kn_interface_close_001', -14],
+  [22.0, 'kn_interface_minimize_003', -16],
+  ...WORK.map(w => [+(w.t + 0.62).toFixed(2), 'kn_interface_confirmation_001', -17]),
+  [25.7, 'kn_interface_glass_001', -20],
+  [27.7, 'aff_whoosh_3', -14],
+  [28.7, 'aff_ui_3', -12],
+];
+
+window.DURATION = 33;
+window.render = t => {
+  setCam(t);
+  $('bg').style.transform = `translate(${Math.sin(t * .2) * 10}px,${t * -5}px)`;
+
+  // A: headline, with the asks popping in around it
+  reveal(R.W1, t, 0.2, 0.09); reveal(R.W2, t, 0.75, 0.1);
+  hide(R.W1, t, 2.5, 0.02); hide(R.W2, t, 2.52, 0.02);
+  const QC = [[420, 232, -5], [1490, 208, 4], [392, 858, 4], [1500, 872, -4]];
+  BN.slice(0, 4).forEach((b, i) => {
+    const el = $('qc' + i), s = spr(t, 1.5 + i * 0.22, 1.2), o = eio(seg(t, 2.45, 2.75));
+    vis(el, clamp(s * 2) * (1 - o));
+    el.style.left = `${QC[i][0]}px`; el.style.top = `${QC[i][1]}px`;
+    el.style.transform = `translate(-50%,-50%) translateY(${(1 - s) * 70 + Math.sin(t * 1.3 + i * 2) * 5}px) rotate(${QC[i][2] + (1 - clamp(s)) * 10}deg) scale(${lerp(.6, 1, clamp(s, 0, 1.2))})`;
+  });
+
+  // B: before
+  {
+    const ci = spr(t, 2.95, .9);
+    $('chatB').style.transform = `perspective(2400px) translateY(${(1 - ci) * 140}px) rotateX(${(1 - ci) * 10}deg)`;
+    pop($('labB'), t, 3.1, 1.1, 30); pop($('clockB'), t, 3.1, 1, 90); pop($('countB'), t, 3.22, 1, 110);
+    let total = 0;
+    R.B.forEach(m => { total += showRow(m, t, m.t0); if (m.ws) { stream(m.ws, t, m.t0); const q = spr(t, m.t0 + 0.58, 1.5); vis(m.q, clamp(q * 2)); m.q.style.transform = `scale(${clamp(q, 0, 1.3)}) rotate(${(1 - clamp(q)) * -40}deg)`; } });
+    $('listB').style.transform = `translateY(${-Math.max(0, total - R.bodyH)}px)`;
+    const cur = B_ME.find(m => t >= m.ty[0] && t < m.send);
+    $('typeB').textContent = cur ? typed(cur.text, t, cur.ty[0], cur.ty[1]) : '';
+    $('phB').textContent = cur ? '' : 'Reply to your agent';
+    const press = Math.max(...B_ME.map(m => Math.sin(seg(t, m.send - 0.06, m.send + 0.16) * Math.PI)));
+    $('sendB').style.transform = `scale(${1 - press * .12})`;
+    const sends = B_ME.slice(1).filter(m => t >= m.send), n = sends.length, last = n ? sends[n - 1].send : -9;
+    const u = seg(t, last, last + 0.38);
+    $('numB').textContent = n; $('numB').style.color = n ? 'var(--red)' : 'var(--ink)';
+    $('numB').style.transform = `scale(${1 + .2 * Math.sin(Math.PI * u) * (1 - u)})`;
+    B_AI.forEach((a, i) => { const el = $('pc' + i); if (!el) return; const s = spr(t, a + 0.68, 1.2); vis(el, clamp(s * 2)); el.style.transform = `translateX(${(1 - s) * -40}px) rotate(${[-1.2, 0.9, -0.7, 1.1][i] * clamp(s)}deg) scale(${lerp(.8, 1, clamp(s, 0, 1.15))})`; });
+    let min = 2; for (let i = 0; i < B_CLOCK.length - 1; i++) { const [a, ma] = B_CLOCK[i], [b, mb] = B_CLOCK[i + 1]; if (t >= a) min = Math.floor(lerp(ma, mb, seg(t, a, b))); }
+    $('timeB').textContent = `11:${String(min).padStart(2, '0')} PM`;
+    pop($('plusB'), t, 10.9, 1.3, 20);
+  }
+
+  // C: install
+  {
+    reveal(R.WC, t, 12.45, 0.06);
+    const ti = spr(t, 12.4, .9);
+    $('term').style.transform = `perspective(2400px) translateY(${(1 - ci2(ti)) * 150}px) rotateX(${(1 - ti) * 12}deg) scale(${lerp(.95, 1, clamp(ti))})`;
+    $('c1').textContent = typed(CMD1, t, 12.95, 14.05);
+    const ok1 = eo(seg(t, 14.15, 14.4)); vis($('cok1'), ok1); $('cok1').style.transform = `translateX(${(1 - ok1) * -18}px)`;
+    const two = t >= 14.45;
+    $('k1').style.display = two ? 'none' : 'inline-block';
+    $('cl2').style.visibility = two ? 'visible' : 'hidden';
+    $('c2').textContent = typed(CMD2, t, 14.6, 15.25);
+    $('k2').style.display = t >= 15.35 ? 'none' : 'inline-block';
+    const ok = eo(seg(t, 15.45, 15.75)); vis($('cok'), ok); $('cok').style.transform = `translateX(${(1 - ok) * -18}px)`;
+  }
+
+  // D: after
+  {
+    const ci = spr(t, 16.35, .9);
+    $('chatD').style.transform = `perspective(2400px) translateY(${(1 - ci) * 140}px) rotateX(${(1 - ci) * 10}deg)`;
+    pop($('labD'), t, 16.5, 1.1, 30); pop($('clockD'), t, 16.5, 1, 90); pop($('countD'), t, 16.62, 1, 110);
+    const D = R.D;
+    showRow(D.me, t, D.me.t0);
+    // the reply that asks
+    const fold = eio(seg(t, D_FOLD, D_FOLD + 0.42));
+    D.ai.gap = lerp(12, 12, fold);
+    showRow(D.ai, t, D_AI); stream(D.ai.ws, t, D_AI);
+    const hit = eo(seg(t, D_BOUNCE, D_BOUNCE + 0.3));
+    $('strike').style.width = `${hit * 100}%`;
+    $('askin').style.background = `rgba(229,52,42,${0.1 * hit})`;
+    $('askin').style.color = hit > 0.5 ? '#a08778' : '';
+    $('ask').style.maxWidth = `${R.askW * (1 - fold) + (fold < 1 ? 2 : 0)}px`;
+    $('ask').style.opacity = 1 - fold;
+    // the sent-back tag
+    const ts = spr(t, D_TAG, 1.1), tp = eo(seg(t, D_TAG, D_TAG + 0.25)) * (1 - fold);
+    D.tag.row.style.height = `${(D.tag.h + D.tag.gap) * tp}px`;
+    vis(D.tag.el, clamp(ts * 2) * (1 - fold));
+    D.tag.el.style.transform = `translateY(${(1 - clamp(ts, 0, 1.15)) * -18 - fold * 14}px) scale(${lerp(.9, 1, clamp(ts, 0, 1.12)) * lerp(1, .94, fold)})`;
+    // the work, ticked off
+    let wh = 18;
+    WORK.forEach((w, i) => {
+      const a = eo(seg(t, w.t, w.t + 0.2)), run = seg(t, w.t + 0.08, w.t + 0.58), tick = spr(t, w.t + 0.6, 1.5);
+      const el = $('wr' + i); el.style.height = `${62 * a}px`; el.style.opacity = a; wh += 62 * a;
+      $('arc' + i).setAttribute('stroke-dashoffset', (81.7 * (1 - eio(run))).toFixed(2));
+      vis($('tk' + i), clamp(tick * 2)); $('tk' + i).style.transform = `scale(${clamp(tick, 0, 1.25)})`;
+      if (i === 2) $('tn').textContent = Math.round(48 * eio(run));
+    });
+    const wp = eo(seg(t, WORK[0].t - 0.12, WORK[0].t + 0.1));
+    D.work.el.style.height = `${wh}px`;
+    D.work.row.style.height = `${(wh + 16) * wp}px`;
+    vis(D.work.el, wp);
+    showRow(D.done, t, D_DONE); stream(D.done.ws, t, D_DONE);
+
+    const typing = t >= D_TY[0] && t < D_SEND;
+    $('typeD').textContent = typing ? typed(PROMPT, t, D_TY[0], D_TY[1]) : '';
+    $('phD').textContent = typing ? '' : t < D_SEND ? 'Reply to your agent' : 'No reply needed';
+    $('caretD').style.visibility = t < D_SEND ? 'visible' : 'hidden';
+    $('sendD').style.transform = `scale(${1 - Math.sin(seg(t, D_SEND - 0.06, D_SEND + 0.16) * Math.PI) * .12})`;
+    $('sendD').style.opacity = t < D_SEND + 0.2 ? 1 : 0.28;
+    $('numD').textContent = '0'; $('numD').style.color = 'var(--green)';
+    $('timeD').textContent = t < 25.3 ? '11:02 PM' : '11:03 PM';
+    pop($('plusD'), t, 26.1, 1.3, 20);
+    steam(t);
+  }
+
+  // E: end card
+  {
+    const ms = spr(t, 28.25, 1.1);
+    vis($('mark'), clamp(ms * 2)); $('mark').style.transform = `scale(${lerp(.4, 1, clamp(ms, 0, 1.2))}) rotate(${(1 - clamp(ms)) * -50}deg)`;
+    reveal(R.WN, t, 28.35, 0.08); reveal(R.WT, t, 28.7, 0.07);
+    pop($('ecmd'), t, 29.25, 1, 70); pop($('eurl'), t, 29.7, 1.1, 40); pop($('efine'), t, 29.95, 1.1, 30);
+  }
+};
+const ci2 = x => x;
+
+async function boot() {
+  if (!window.BOUNCES) { try { window.BOUNCES = await (await fetch('bounces.json')).json(); } catch (e) { window.BOUNCES = null; } }
+  BN = window.BOUNCES;
+  if (!Array.isArray(BN) || !BN.length || !BN[0].advice || !BN[0].message) { $('err').style.display = 'grid'; throw new Error('bounces.json is not loaded'); }
+  await Promise.all(['400', '500', '600', '700'].map(w => document.fonts.load(`${w} 40px "Instrument Sans"`)).concat(document.fonts.load('400 40px "Fragment Mono"')));
+  await document.fonts.ready;
+  build();
+  window.render(0);
+  window.READY = true;
+}
+boot();
+</script>
+</body>
+</html>

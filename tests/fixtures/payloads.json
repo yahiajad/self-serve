@@ -1,0 +1,64 @@
+{
+  "_about": "Hook payloads captured from Claude Code 2.1.341 (claude -p, December 2026) with a hook that printed its stdin. Paths and ids are replaced. The second and third Stop payloads follow a Stop hook block: stop_hook_active stays true whether or not the agent called a tool in between.",
+  "session_start": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "transcript_path": "/home/user/.claude/projects/-home-user-project/00000000-0000-4000-8000-000000000001.jsonl",
+    "cwd": "/home/user/project",
+    "hook_event_name": "SessionStart",
+    "source": "startup"
+  },
+  "user_prompt_submit": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "transcript_path": "/home/user/.claude/projects/-home-user-project/00000000-0000-4000-8000-000000000001.jsonl",
+    "cwd": "/home/user/project",
+    "prompt_id": "00000000-0000-4000-8000-0000000000aa",
+    "permission_mode": "bypassPermissions",
+    "hook_event_name": "UserPromptSubmit",
+    "prompt": "Reply with the single word hello."
+  },
+  "stop_first": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "transcript_path": "/home/user/.claude/projects/-home-user-project/00000000-0000-4000-8000-000000000001.jsonl",
+    "cwd": "/home/user/project",
+    "prompt_id": "00000000-0000-4000-8000-0000000000aa",
+    "permission_mode": "bypassPermissions",
+    "effort": {
+      "level": "medium"
+    },
+    "hook_event_name": "Stop",
+    "stop_hook_active": false,
+    "last_assistant_message": "hello",
+    "background_tasks": [],
+    "session_crons": []
+  },
+  "stop_after_block_with_tool_call": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "transcript_path": "/home/user/.claude/projects/-home-user-project/00000000-0000-4000-8000-000000000001.jsonl",
+    "cwd": "/home/user/project",
+    "prompt_id": "00000000-0000-4000-8000-0000000000aa",
+    "permission_mode": "bypassPermissions",
+    "effort": {
+      "level": "medium"
+    },
+    "hook_event_name": "Stop",
+    "stop_hook_active": true,
+    "last_assistant_message": "done",
+    "background_tasks": [],
+    "session_crons": []
+  },
+  "stop_after_block_without_tool_call": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "transcript_path": "/home/user/.claude/projects/-home-user-project/00000000-0000-4000-8000-000000000001.jsonl",
+    "cwd": "/home/user/project",
+    "prompt_id": "00000000-0000-4000-8000-0000000000aa",
+    "permission_mode": "bypassPermissions",
+    "effort": {
+      "level": "medium"
+    },
+    "hook_event_name": "Stop",
+    "stop_hook_active": true,
+    "last_assistant_message": "ok",
+    "background_tasks": [],
+    "session_crons": []
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "reply": "I found the bug. Want me to fix it?",
+    "rule": "offer",
+    "quote": "I found the bug. Want me to fix it?",
+    "advice": "Do it now if it is reversible and inside the task; otherwise drop the sentence. End on what you did.",
+    "message": "self-serve (1 of 2): this reply hands the user work you can do yourself."
+  },
+  {
+    "reply": "Fixed. What's the test command?",
+    "rule": "question",
+    "quote": "What's the test command?",
+    "advice": "Settle it yourself: pick the sensible default, name it in a clause, act. Then end on what you did.",
+    "message": "self-serve (1 of 2): this reply hands the user work you can do yourself."
+  },
+  {
+    "reply": "You'll need to run npm install first.",
+    "rule": "instruction",
+    "quote": "You'll need to run npm install first.",
+    "advice": "Do the step yourself. A step only the user can do goes on one line starting 'NEEDS YOU:'.",
+    "message": "self-serve (1 of 2): this reply hands the user work you can do yourself."
+  },
+  {
+    "reply": "I'll run the build once you confirm.",
+    "rule": "promise",
+    "quote": "I'll run the build once you confirm.",
+    "advice": "Nothing happens after this turn ends unless a job is already running. Do the step now. If it waits on a running job, name the job and when it reports. If it waits on the user, write a 'NEEDS YOU:' line.",
+    "message": "self-serve (1 of 2): this reply hands the user work you can do yourself."
+  }
+]

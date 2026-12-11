@@ -1,0 +1,40 @@
+name: Missed handoff
+description: A reply handed work back and self-serve let it through
+labels: [missed handoff]
+body:
+  - type: markdown
+    attributes:
+      value: Remove anything private before you submit. Never paste a key or a full transcript.
+  - type: textarea
+    id: sentence
+    attributes:
+      label: The sentence that handed the work back
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: The closest rule
+      options:
+        - offer
+        - question
+        - wait
+        - instruction
+        - promise
+        - choice
+        - exit-line
+        - none of these
+    validations:
+      required: true
+  - type: textarea
+    id: should
+    attributes:
+      label: What the agent could have done itself
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `python3 self_serve.py check --json < reply.txt`
+      render: json

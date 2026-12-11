@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.8", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # `python` is the interpreter setup-python installed on every runner,
+      # and the only name that works on Windows.
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Plugin manifests parse and register three hooks
+        shell: bash
+        run: >-
+          python -c "import json;
+          json.load(open('.claude-plugin/marketplace.json'));
+          json.load(open('plugins/self-serve/.claude-plugin/plugin.json'));
+          h = json.load(open('plugins/self-serve/hooks/hooks.json'))['hooks'];
+          assert sorted(h) == ['SessionStart', 'Stop', 'UserPromptSubmit'], sorted(h)"
+      - name: Eval repo builder (no model call)
+        if: runner.os == 'Linux'
+        run: python eval/run.py --dry-run

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>self-serve hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Fragment+Mono&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:640px;overflow:hidden;background:#fff;font-family:'Instrument Sans',sans-serif;color:#2b1a10;-webkit-font-smoothing:antialiased}
+svg{display:block}
+#g{position:absolute;inset:0;background-image:radial-gradient(#e8ded7 1.4px,transparent 1.9px);background-size:30px 30px;-webkit-mask-image:linear-gradient(90deg,#000,#000 45%,transparent 82%)}
+.l{position:absolute;left:76px;top:0;bottom:0;width:600px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.lock{display:flex;align-items:center;gap:20px}
+.mark{width:78px;height:78px;border-radius:22px;background:#2b1a10;color:#fff;display:grid;place-items:center;box-shadow:0 18px 34px -12px rgba(43,26,16,.5)}
+.mark svg{width:44px;height:44px}
+.name{font-weight:700;font-size:92px;letter-spacing:-3.6px;line-height:1}
+.tagl{font-weight:600;font-size:40px;letter-spacing:-1.1px;margin-top:22px}
+.cmds{margin-top:30px;background:#17110e;border-radius:16px;padding:15px 24px 16px;font:400 20px/1.7 'Fragment Mono',monospace;color:#fff;white-space:pre;box-shadow:0 26px 50px -18px rgba(23,17,14,.5)}
+.cmds b{font-weight:400;color:#8fd4a8}
+.sub{margin-top:24px;font-weight:500;font-size:20px;color:#8a6a58}
+.chat{position:absolute;left:700px;top:54px;width:520px;height:532px;background:#fff;border-radius:24px;box-shadow:0 34px 80px -20px rgba(43,26,16,.3),0 0 0 1px rgba(43,26,16,.07);overflow:hidden}
+.chead{height:58px;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1.5px solid #ece3dd;font-weight:600;font-size:19px}
+.av{width:32px;height:32px;border-radius:10px;background:#2b1a10;color:#fff;display:grid;place-items:center}
+.av svg{width:18px;height:18px}
+.cb{padding:18px 22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.msg{font-weight:500;font-size:19px;line-height:1.35;padding:11px 16px;border-radius:16px}
+.me{align-self:flex-end;background:#f4efeb;border-bottom-right-radius:5px}
+.ai{background:#fff;border:1.5px solid #ece3dd;border-bottom-left-radius:5px}
+.ask{position:relative;color:#a08778;background:rgba(229,52,42,.1);border-radius:5px;white-space:nowrap}
+.ask i{position:absolute;left:0;right:0;top:53%;height:2.5px;background:#e5342a;border-radius:2px}
+.tag{align-self:stretch;background:#17110e;border-radius:14px;padding:12px 16px 13px;color:#efe7e1;box-shadow:0 18px 36px -14px rgba(23,17,14,.6)}
+.th{display:flex;align-items:center;gap:10px;font:400 14px 'Fragment Mono',monospace}
+.sb{color:#8fd4a8;display:flex;align-items:center;gap:6px}
+.sb svg{width:14px;height:14px}
+.rule{background:#33261f;border-radius:6px;padding:2px 8px}
+.tmsg{font-weight:600;font-size:16px;line-height:1.35;color:#fff;margin-top:10px;text-wrap:balance}
+.tmsg .pre{display:block;font:400 12.5px 'Fragment Mono',monospace;color:#a8978b;margin-bottom:3px}
+.adv{font-weight:500;font-size:15px;line-height:1.4;margin-top:6px;color:#cfc1b7;text-wrap:balance}
+.work{align-self:stretch;border:1.5px solid #ece3dd;border-radius:16px;border-top-left-radius:5px;padding:6px 16px}
+.wr{display:flex;align-items:center;gap:11px;height:36px;font-weight:500;font-size:18px;white-space:nowrap}
+.wr svg{width:20px;height:20px;flex:none}
+#err{position:fixed;inset:0;display:none;place-items:center;font:700 40px sans-serif;color:#fff;background:#b3271f}
+</style>
+</head>
+<body>
+<div id="g"></div>
+<div class="l">
+  <div class="lock"><span class="mark" id="mark"></span><span class="name">self-serve</span></div>
+  <div class="tagl">Your agent finishes the job.</div>
+  <div class="cmds"><b>&gt;</b> /plugin marketplace add yahiajad/self-serve
+<b>&gt;</b> /plugin install self-serve@yahiajad</div>
+  <div class="sub">Still asks before anything destructive, paid or public.</div>
+</div>
+<div class="chat" id="chat"></div>
+<div id="err">bounces.json is not loaded</div>
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const I = d => `<svg viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
+// Icons: Phosphor (MIT).
+const BACK = I('M236,144a68.07,68.07,0,0,1-68,68H80a12,12,0,0,1,0-24h88a44,44,0,0,0,0-88H61l27.52,27.51a12,12,0,0,1-17,17l-48-48a12,12,0,0,1,0-17l48-48a12,12,0,1,1,17,17L61,76H168A68.08,68.08,0,0,1,236,144Z');
+const SPARK = I('M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z');
+const TICK = '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#1f9d55"/><path d="M9.5 17.6l5 5 10-10.4" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const msgHtml = m => { const i = m.indexOf(':'); return i < 0 ? esc(m) : `<span class="pre">${esc(m.slice(0, i + 1))}</span> ${esc(m.slice(i + 1).trim())}`; };
+const split = b => {
+  const r = b.reply, q = (b.quote || '').trim();
+  let i = q ? r.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (i < 0) i = 0;
+  const m = r.slice(i).match(/[^.!?]+[.!?]*\s*$/);
+  if (m) i += m.index;
+  while (r[i] === ' ') i++;
+  return { pre: r.slice(0, i).trim(), ask: r.slice(i).trim() };
+};
+async function boot() {
+  if (!window.BOUNCES) { try { window.BOUNCES = await (await fetch('bounces.json')).json(); } catch (e) { window.BOUNCES = null; } }
+  const b = window.BOUNCES && window.BOUNCES[0];
+  if (!b || !b.advice || !b.message) { document.getElementById('err').style.display = 'grid'; throw new Error('bounces.json is not loaded'); }
+  const sp = split(b);
+  document.getElementById('mark').innerHTML = BACK;
+  document.getElementById('chat').innerHTML = `
+    <div class="chead"><span class="av">${SPARK}</span>Your agent</div>
+    <div class="cb">
+      <div class="msg me">Fix the failing checkout test.</div>
+      <div class="msg ai">${sp.pre ? esc(sp.pre) + ' ' : ''}<span class="ask">${esc(sp.ask)}<i></i></span></div>
+      <div class="tag"><div class="th"><span class="sb">${BACK}sent back</span><span class="rule">rule: ${esc(b.rule)}</span></div><div class="tmsg">${msgHtml(b.message)}</div><div class="adv">${esc(b.advice)}</div></div>
+      <div class="work">${['Fixed the rounding bug in cart total', 'Installed dependencies', '48 of 48 tests pass', 'Build green'].map(x => `<div class="wr">${TICK}${x}</div>`).join('')}</div>
+    </div>`;
+  await Promise.all(['500', '600', '700'].map(w => document.fonts.load(`${w} 40px "Instrument Sans"`)).concat(document.fonts.load('400 20px "Fragment Mono"')));
+  await document.fonts.ready;
+  window.READY = true;
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "self-serve",
+  "version": "0.1.0",
+  "description": "Sends a reply back when it hands you work the agent could do itself, so the agent finishes the job.",
+  "author": {
+    "name": "Yahia Jadallah",
+    "url": "https://github.com/yahiajad"
+  },
+  "homepage": "https://github.com/yahiajad/self-serve",
+  "repository": "https://github.com/yahiajad/self-serve",
+  "license": "MIT",
+  "keywords": ["hooks", "stop-hook", "autonomy", "agent", "productivity"]
+}

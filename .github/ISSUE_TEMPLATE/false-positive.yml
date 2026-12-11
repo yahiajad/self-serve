@@ -1,0 +1,38 @@
+name: False positive
+description: self-serve sent back a reply that was fine
+labels: [false positive]
+body:
+  - type: markdown
+    attributes:
+      value: Remove anything private before you submit. Never paste a key or a full transcript.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id
+      description: Run `python3 self_serve.py check --json < reply.txt` and copy the `rule` field.
+      placeholder: offer
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The sentence it quoted
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: The closing paragraph of the reply, with private details replaced
+      render: text
+  - type: textarea
+    id: why
+    attributes:
+      label: Why the reply should pass
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version and Claude Code version
+      placeholder: self-serve 0.1.0, Claude Code 2.1
